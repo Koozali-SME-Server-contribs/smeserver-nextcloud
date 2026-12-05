@@ -43,11 +43,11 @@ res=`/usr/bin/mariadb --defaults-file=/root/.my.cnf $socket -e "select count(*) 
 if [[ $res == '0' ]]; then
   if  [ -f /home/e-smith/db/mariadb105/nextcloud.dump ]; then
      echo "Mariadb database empty and there was a backup in /home/e-smith/db/mariadb105/nextcloud.dump; restoring it ..."
-     /usr/bin/mariadb --defaults-file=/root/.my.cnf $socket $dbname < /home/e-smith/db/mariadb105/nextcloud.dump && mv /home/e-smith/db/mariadb105/nextcloud.dump /home/e-smith/files/nextcloud/data/mariadb105-nextcloud.dump
+     sed -E 's/ROW_FORMAT=COMPRESSED//gi' /home/e-smith/db/mariadb105/nextcloud.dump | /usr/bin/mariadb --defaults-file=/root/.my.cnf $socket $dbname && rm -rf /home/e-smith/db/mariadb105/nextcloud.dump 
      /usr/bin/occ upgrade -n
   elif [ -f /home/e-smith/db/myslq/nextcloud.dump ]; then
      echo "Mariadb database empty and there was a backup in /home/e-smith/db/myslq/nextcloud.dump; restoring it ..."
-     /usr/bin/mariadb --defaults-file=/root/.my.cnf $socket $dbname < /home/e-smith/db/mariadb105/nextcloud.dump
+     sed -E 's/ROW_FORMAT=COMPRESSED//gi' /home/e-smith/db/mysql/nextcloud.dump | /usr/bin/mariadb --defaults-file=/root/.my.cnf $socket $dbname && rm -rf /home/e-smith/db/mysql/nextcloud.dump
      /usr/bin/occ upgrade -n
   else  
       echo "Fresh install detected, starting occ maintenance:install procedure..."
